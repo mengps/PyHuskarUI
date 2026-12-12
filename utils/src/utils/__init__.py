@@ -35,6 +35,11 @@ def init():
     gen_qrc(gallery / "images", "/Gallery")
     gen_qrc(gallery / "shaders", "/Gallery")
     gen_qrc(gallery / "qml", "/Gallery")
+    changelogs = gallery / "changelogs"
+    if changelogs.is_dir():
+        items = ", ".join(f'"{p.name}"' for p in sorted(changelogs.glob("*.md")))
+        (changelogs / "index.json").write_text(f'{{"items": [{items}]}}', encoding="utf-8")
+        gen_qrc(changelogs, "/")
     update_qrcs(gallery)
 
     gen_qmltypes(huaskui, "HuskarUI")

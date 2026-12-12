@@ -27,6 +27,7 @@ from PySide6.QtQuick import QQuickWindow, QSGRendererInterface
 import qml_rc
 import images_rc
 import shaders_rc
+import changelogs_rc
 import logger
 
 from pyhuskarui.husapp import HusApp

@@ -170,7 +170,7 @@ class HusColorGenerator(QObject):
 
         return QColor()
 
-    @Slot(QColor, bool, QColor, result=List[QColor])
+    @Slot(QColor, bool, QColor, result=list)
     @staticmethod
     def generate(color: Union[Preset, QColor], light: bool = True, background: QColor = QColor()) -> List[QColor]:
         if isinstance(color, HusColorGenerator.Preset):

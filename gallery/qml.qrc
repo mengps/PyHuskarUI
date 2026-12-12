@@ -8,6 +8,8 @@
         <file>qml/Controls/Description.qml</file>
         <file>qml/Controls/DocDescription.qml</file>
         <file>qml/Controls/GradientFlowEffect.qml</file>
+        <file>qml/Controls/markdown.js</file>
+        <file>qml/Controls/MarkdownView.qml</file>
         <file>qml/Controls/ThemeToken.qml</file>
         <file>qml/Controls/Thumbnail.qml</file>
         <file>qml/Controls/UpdateDesc.qml</file>
@@ -98,8 +100,20 @@
         <file>qml/Examples/Utils/ExpRouter.qml</file>
         <file>qml/Home/AboutPage.qml</file>
         <file>qml/Home/CreatorPage.qml</file>
+        <file>qml/Home/HistoryPage.qml</file>
         <file>qml/Home/HomePage.qml</file>
         <file>qml/Home/OverviewPage.qml</file>
         <file>qml/Home/SettingsPage.qml</file>
+        <file>qml/Home/Overview/OverviewCanvas.qml</file>
+        <file>qml/Home/Overview/OverviewDataDisplayPreviews.qml</file>
+        <file>qml/Home/Overview/OverviewDataEntryPreviews.qml</file>
+        <file>qml/Home/Overview/OverviewEffectsAndUtilitiesPreviews.qml</file>
+        <file>qml/Home/Overview/OverviewFeedbackPreviews.qml</file>
+        <file>qml/Home/Overview/OverviewGeneralPreviews.qml</file>
+        <file>qml/Home/Overview/OverviewLayoutNavigationPreviews.qml</file>
+        <file>qml/Home/Overview/OverviewPreviews.qml</file>
+        <file>qml/Home/Overview/OverviewSample.qml</file>
+        <file>qml/Home/Overview/OverviewSection.qml</file>
+        <file>qml/Home/Overview/OverviewThemeAndApiPreviews.qml</file>
     </qresource>
 </RCC>
