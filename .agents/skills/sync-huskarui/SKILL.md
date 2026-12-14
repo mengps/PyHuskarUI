@@ -1,6 +1,6 @@
 ---
 name: sync-huskarui
-description: "将 PyHuskarUI 同步到本机上游 HuskarUI C++ 仓库（默认 F:/program/Git_Project/HuskarUI）的最新版本：复制可直接兼容的 .agents、QML、资源、着色器、设计器与 Gallery 文件，把新增或变更的 src/cpp、gallery/cpp 代码按 PySide6 惯例移植，更新版本号，并运行 uv run format/init/gendocs 重新生成资源、类型存根和文档。只要用户提到同步/更新/升级 HuskarUI、拉取上游组件、对齐上游版本、把某个 C++ 组件移植到 PyHuskarUI，或处理 HuskarUI 新版本带来的变更，就必须使用本技能，即使用户没有明确说出“同步”二字。"
+description: "将 PyHuskarUI 同步到 HuskarUI C++ 上游最新版本：默认使用本机 `./../HuskarUI`，用户明确要求时也可从 GitHub（https://github.com/mengps/HuskarUI）临时克隆同步；复制可直接兼容的 .agents、QML、资源、着色器、设计器与 Gallery 文件，把新增或变更的 src/cpp、gallery/cpp 代码按 PySide6 惯例移植，更新版本号，并运行 uv run format/init/gendocs 重新生成资源、类型存根和文档。只要用户提到同步/更新/升级 HuskarUI、拉取上游组件、对齐上游版本、把某个 C++ 组件移植到 PyHuskarUI，或处理 HuskarUI 新版本带来的变更，就必须使用本技能，即使用户没有明确说出“同步”二字。"
 ---
 
 # 从 HuskarUI 同步到 PyHuskarUI
@@ -12,21 +12,29 @@ description: "将 PyHuskarUI 同步到本机上游 HuskarUI C++ 仓库（默认 
 
 顺序很重要：先复制、再移植、最后统一运行生成命令。`uv run init` 会把新文件登记进 qrc/qmldir 并重建类型信息；`uv run gendocs` 会重建文档。顺序颠倒会漏文件。
 
-## 默认路径
+## 上游来源
 
-- 上游：`./../HuskarUI`
-- 本仓库：当前工作目录（`F:/program/Git_Project/PyHuskarUI`）
-- 所有命令都在本仓库根目录执行。
-
-上游路径不同时以用户给出的为准。不要联网更新上游仓库；用户所说的“最新代码”指该目录当前内容。
+- **默认（用户未明确指定来源）**：本机 `./../HuskarUI`（相对本仓库根目录）。
+- **用户明确要求从 GitHub 上游同步**：把 `--upstream` 设为 `https://github.com/mengps/HuskarUI`。脚本会用 `git clone` 把上游默认分支克隆到系统临时目录，同步读取完成后自动清理；不会修改本机 `./../HuskarUI`。
+- 用户给出其他本机路径或 Git URL 时以用户给出的为准；`--upstream` 同时接受本地路径和 HTTP(S)/SSH Git URL。
+- 本仓库：当前工作目录（`./`）。所有命令都在本仓库根目录执行。
+- 默认本机来源不会联网，也不会 `fetch`/`pull` 本机上游；只有用户明确要求 GitHub/URL 时才联网。用户所说的“最新代码”，本机来源指该目录当前内容，Git URL 来源指克隆时的默认分支 `HEAD`。
+- 从 URL 同步需要本机有 `git` 且能访问网络。克隆失败时报告错误并停止，不要自动回退到本机 `./../HuskarUI`（两者版本可能不一致）。
 
 ## 1. 预览同步计划
 
 ```bash
+# 默认：本机 ./../HuskarUI
 python .agents/skills/sync-huskarui/scripts/sync_assets.py --dry-run
+
+# 用户明确要求从 GitHub 同步时
+python .agents/skills/sync-huskarui/scripts/sync_assets.py \
+    --upstream https://github.com/mengps/HuskarUI --dry-run
 ```
 
-上游或本仓库路径不同时，加 `--upstream <路径>` / `--repo <路径>`。覆盖文件较多时加 `--verbose` 可列出全部文件名。
+上游或本仓库路径不同时，加 `--upstream <本地路径或 Git URL>` / `--repo <路径>`。覆盖文件较多时加 `--verbose` 可列出全部文件名。
+
+`--upstream` 传 URL 时会在每次运行时临时克隆，并在脚本退出时清理；所以 dry-run 和 apply 要各自带上同一个 URL，不要把临时的克隆路径复用到下一条命令。
 
 脚本会一次性给出：
 
@@ -35,7 +43,7 @@ python .agents/skills/sync-huskarui/scripts/sync_assets.py --dry-run
 - 每个目录映射的新增、覆盖、本地独有文件；
 - 缺失的 Python 实现、`extract_docs.py` 未登记的组件、`hustheme.py` 缺少的主题枚举、`husapp.py` 漏掉的 import。
 
-先读这份输出，再读脚本列出的最新 changelog 文件（通常是 `HuskarUI/changelogs/v<版本>-beta.md`，更早的版本可能是 `-alpha`），列出新增组件、新主题 token、行为变更。若上游工作区有未提交改动，脚本会提示，git 变更列表可能不完整。
+先读这份输出，再读脚本列出的最新 changelog 文件（默认位于 `./../HuskarUI/changelogs/v<版本>-beta.md`；Git URL 来源位于临时克隆目录；更早的版本可能是 `-alpha`），列出新增组件、新主题 token、行为变更。若上游工作区有未提交改动，脚本会提示，git 变更列表可能不完整。
 
 ## 2. 复制兼容资产
 
@@ -44,6 +52,8 @@ python .agents/skills/sync-huskarui/scripts/sync_assets.py --dry-run
 ```bash
 python .agents/skills/sync-huskarui/scripts/sync_assets.py --apply
 ```
+
+如果步骤 1 用的是 GitHub URL，这里也要带同一个 `--upstream <URL>`。
 
 映射表（脚本已内置，改动时两边同步）：
 
@@ -155,6 +165,8 @@ uv run gendocs
 ## 常见坑
 
 - **不要把 `.agents` 镜像同步。** 这会删掉本技能和本地适配；脚本只做覆盖 + 新增。
+- 默认上游是仓库兄弟目录 `./../HuskarUI`，不要写死本机绝对路径；需要 GitHub 来源时必须显式传 URL，脚本不会默认联网。
+- 远端来源每次运行都会重新克隆并自动清理；脚本退出后临时路径失效，后续命令继续传 URL。
 - `guide.metainfo.json` 复制后是上游版本，只有 `gendocs` 会把它变回 Python 版本；在此之前用脚本查询会得到 C++ 文档。
 - `docs/` 是生成目录，改文档要改 `gallery/qml/Examples/**/Exp*.qml` 里的 `DocDescription` / `CodeBox`，再重新 `gendocs`。
 - 新增 Gallery 页面不需要手工改 `gallery/qml.qrc`：`init` 会重建；但页面要在 `gallery/ui/Global.qml` 的 `galleryModel` 里登记（该文件随复制更新）。

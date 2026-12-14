@@ -178,7 +178,7 @@ class HusBorder(QObject):
 
 对照文件：
 
-- `F:/program/Git_Project/HuskarUI/src/cpp/items/husborder.h`
+- `./../HuskarUI/src/cpp/items/husborder.h`
 - `pyhuskarui/src/pyhuskarui/items/husborder.py`
 
 移植时优先找“上游同类组件的现有 Python 实现”当模板：`QQuickPaintedItem` 看 `husqrcode.py`，单例看 `hustheme.py` / `husapp.py`，纯数据对象看 `husborder.py` / `husradius.py`。

@@ -4,8 +4,16 @@
 
 用法（在本仓库根目录执行）：
 
+    # 默认：本机 ../HuskarUI
     python .agents/skills/sync-huskarui/scripts/sync_assets.py --dry-run
     python .agents/skills/sync-huskarui/scripts/sync_assets.py --apply
+
+    # 用户明确要求从 GitHub 上游同步时
+    python .agents/skills/sync-huskarui/scripts/sync_assets.py \
+        --upstream https://github.com/mengps/HuskarUI --dry-run
+
+`--upstream` 接受本地路径或 Git URL。传 Git URL 时会克隆到临时目录，
+读取完成后自动清理；默认的本机路径不会联网，也不会更新本地 HuskarUI 仓库。
 
 复制策略是“覆盖 + 新增”，从不删除本地文件：本仓库存在上游没有的适配文件。
 脚本只负责机械复制与检查，C++ -> PySide6 的移植仍由执行技能的人完成。
@@ -14,17 +22,23 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-DEFAULT_UPSTREAM = Path("F:/program/Git_Project/HuskarUI")
+# 默认使用本仓库的兄弟目录，即 ./../HuskarUI；不要写死机器相关的绝对路径。
+DEFAULT_UPSTREAM = Path("../HuskarUI")
+
+# 这些前缀视为需要 git clone 的远端来源；Windows 盘符路径（如 C:\...）不算。
+REMOTE_URL_PREFIXES = ("http://", "https://", "ssh://", "git://", "git@")
 
 # (上游相对路径, 本仓库相对路径)
 MAPPINGS: list[tuple[Path, Path]] = [
@@ -141,6 +155,62 @@ def run_git(upstream: Path, *args: str) -> str:
         return proc.stdout if proc.returncode == 0 else ""
     except FileNotFoundError:
         return ""
+
+
+def is_remote_upstream(spec: str) -> bool:
+    return spec.lower().startswith(REMOTE_URL_PREFIXES)
+
+
+def clone_remote_upstream(url: str) -> tuple[Path, tempfile.TemporaryDirectory]:
+    """把 Git URL 克隆到临时目录，返回上游根目录和负责清理的临时目录对象。"""
+    if shutil.which("git") is None:
+        raise RuntimeError("未找到 git，无法从 Git URL 同步上游。")
+
+    temp_dir = tempfile.TemporaryDirectory(prefix="pyhuskarui-upstream-")
+    target = Path(temp_dir.name) / "HuskarUI"
+    env = os.environ.copy()
+    env["GIT_TERMINAL_PROMPT"] = "0"
+
+    print(f"  正在克隆上游: {url}")
+    try:
+        completed = subprocess.run(
+            ["git", "clone", "--quiet", "--", url, str(target)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
+        )
+    except OSError as exc:
+        temp_dir.cleanup()
+        raise RuntimeError(f"无法运行 git clone: {exc}") from exc
+
+    if completed.returncode != 0:
+        detail = (completed.stderr or completed.stdout).strip()
+        temp_dir.cleanup()
+        raise RuntimeError(f"克隆上游失败: {url}\n{detail}")
+
+    return target.resolve(), temp_dir
+
+
+def resolve_upstream(
+    spec: str | None, repo: Path
+) -> tuple[Path, str, tempfile.TemporaryDirectory | None]:
+    """解析 --upstream：None 用本机默认路径，URL 临时克隆，其余按本地路径处理。"""
+    if spec is None:
+        candidate = (repo / DEFAULT_UPSTREAM).resolve()
+        return candidate, f"本机默认（./../HuskarUI）: {candidate}", None
+
+    if is_remote_upstream(spec):
+        path, temp_dir = clone_remote_upstream(spec)
+        head = run_git(path, "log", "-1", "--format=%h %s").strip()
+        description = f"Git URL（临时克隆）: {spec}"
+        if head:
+            description += f"\n  HEAD: {head}"
+        return path, description, temp_dir
+
+    candidate = Path(spec).expanduser().resolve()
+    return candidate, f"本机路径: {candidate}", None
 
 
 def read_upstream_version(upstream: Path) -> str:
@@ -454,7 +524,11 @@ def validate_repo(repo: Path) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="从 HuskarUI 同步可兼容资产到 PyHuskarUI")
-    parser.add_argument("--upstream", type=Path, default=DEFAULT_UPSTREAM, help="HuskarUI 上游仓库路径")
+    parser.add_argument(
+        "--upstream",
+        default=None,
+        help="HuskarUI 上游本地路径或 Git URL（默认 ../HuskarUI；Git URL 会临时克隆）",
+    )
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="PyHuskarUI 仓库根目录（默认当前目录）")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--dry-run", action="store_true", help="只显示计划，不写文件（默认）")
@@ -462,38 +536,51 @@ def main() -> int:
     parser.add_argument("--verbose", action="store_true", help="列出所有将被覆盖的文件名")
     args = parser.parse_args()
 
-    upstream = args.upstream.resolve()
     repo = args.repo.resolve()
 
-    if not upstream.is_dir():
-        print(f"[错误] 上游仓库不存在: {upstream}")
-        return 1
     if not validate_repo(repo):
         return 1
 
     apply = bool(args.apply)
+    temp_dir: tempfile.TemporaryDirectory | None = None
+    try:
+        upstream, source_description, temp_dir = resolve_upstream(args.upstream, repo)
+        print("== 上游来源 ==")
+        print(f"  {source_description}")
 
-    local_version = print_version_report(upstream, repo)
-    print_git_change_report(upstream, local_version)
+        if not upstream.is_dir():
+            print(f"[错误] 上游仓库不存在: {upstream}")
+            if args.upstream is None:
+                print("       默认路径是相对仓库根目录的 ./../HuskarUI，可用 --upstream 指定本机路径或 Git URL。")
+            return 1
 
-    all_dst_roots = [repo / dst for _, dst in MAPPINGS]
-    results = [collect_mapping(upstream / src, repo / dst, all_dst_roots) for src, dst in MAPPINGS]
-    print_mapping_report(results, apply, args.verbose)
-    if apply:
-        for result in results:
-            if not result.missing_source:
-                copy_mapping(result)
+        local_version = print_version_report(upstream, repo)
+        print_git_change_report(upstream, local_version)
 
-    print_porting_report(upstream, repo)
+        all_dst_roots = [repo / dst for _, dst in MAPPINGS]
+        results = [collect_mapping(upstream / src, repo / dst, all_dst_roots) for src, dst in MAPPINGS]
+        print_mapping_report(results, apply, args.verbose)
+        if apply:
+            for result in results:
+                if not result.missing_source:
+                    copy_mapping(result)
 
-    print("\n== 下一步 ==")
-    if apply:
-        print("  1. 按 references/conversion.md 移植 C++/Gallery C++ 变更。")
-        print("  2. 更新 pyhuskarui/src/pyhuskarui/__init__.py 的 __version__。")
-        print("  3. 依次执行 uv run format、uv run init、uv run gendocs，并逐条检查输出。")
-    else:
-        print("  确认以上计划后，用 --apply 执行复制。")
-    return 0
+        print_porting_report(upstream, repo)
+
+        print("\n== 下一步 ==")
+        if apply:
+            print("  1. 按 references/conversion.md 移植 C++/Gallery C++ 变更。")
+            print("  2. 更新 pyhuskarui/src/pyhuskarui/__init__.py 的 __version__。")
+            print("  3. 依次执行 uv run format、uv run init、uv run gendocs，并逐条检查输出。")
+        else:
+            print("  确认以上计划后，用 --apply 执行复制。")
+        return 0
+    except RuntimeError as exc:
+        print(f"[错误] {exc}")
+        return 1
+    finally:
+        if temp_dir is not None:
+            temp_dir.cleanup()
 
 
 if __name__ == "__main__":
