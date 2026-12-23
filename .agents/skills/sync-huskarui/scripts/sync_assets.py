@@ -193,9 +193,7 @@ def clone_remote_upstream(url: str) -> tuple[Path, tempfile.TemporaryDirectory]:
     return target.resolve(), temp_dir
 
 
-def resolve_upstream(
-    spec: str | None, repo: Path
-) -> tuple[Path, str, tempfile.TemporaryDirectory | None]:
+def resolve_upstream(spec: str | None, repo: Path) -> tuple[Path, str, tempfile.TemporaryDirectory | None]:
     """解析 --upstream：None 用本机默认路径，URL 临时克隆，其余按本地路径处理。"""
     if spec is None:
         candidate = (repo / DEFAULT_UPSTREAM).resolve()

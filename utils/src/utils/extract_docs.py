@@ -107,6 +107,7 @@ sources_table = {
     "HusSpace": ["pyhuskarui/src/pyhuskarui/qml/HuskarUI/Basic/HusSpace.qml"],
     "HusSpin": ["pyhuskarui/src/pyhuskarui/qml/HuskarUI/Basic/HusSpin.qml"],
     "HusSplitView": ["pyhuskarui/src/pyhuskarui/qml/HuskarUI/Basic/HusSplitView.qml"],
+    "HusSteps": ["pyhuskarui/src/pyhuskarui/qml/HuskarUI/Basic/HusSteps.qml"],
     "HusSwitch": ["pyhuskarui/src/pyhuskarui/qml/HuskarUI/Basic/HusSwitch.qml"],
     "HusSwitchEffect": ["pyhuskarui/src/pyhuskarui/qml/HuskarUI/Basic/HusSwitchEffect.qml"],
     "HusTableView": ["pyhuskarui/src/pyhuskarui/qml/HuskarUI/Basic/HusTableView.qml"],

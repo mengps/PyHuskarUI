@@ -92,6 +92,7 @@
  - [HusMenu 菜单](./Navigation/HusMenu.md)
  - [HusPagination 分页](./Navigation/HusPagination.md)
  - [HusScrollBar 滚动条](./Navigation/HusScrollBar.md)
+ - [HusSteps 步骤条](./Navigation/HusSteps.md)
 ## [Theme](./Theme/index.md)
  - [HusTheme](./Theme/HusTheme.md)
 ## [Utils](./Utils/index.md)

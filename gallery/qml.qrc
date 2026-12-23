@@ -95,6 +95,7 @@
         <file>qml/Examples/Navigation/ExpMenu.qml</file>
         <file>qml/Examples/Navigation/ExpPagination.qml</file>
         <file>qml/Examples/Navigation/ExpScrollBar.qml</file>
+        <file>qml/Examples/Navigation/ExpSteps.qml</file>
         <file>qml/Examples/Theme/ExpTheme.qml</file>
         <file>qml/Examples/Utils/ExpAsyncHasher.qml</file>
         <file>qml/Examples/Utils/ExpRouter.qml</file>

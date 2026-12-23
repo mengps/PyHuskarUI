@@ -88,6 +88,7 @@ class Component(Enum):
     HusGroupBox = "HusGroupBox"
     HusMultiCheckBox = "HusMultiCheckBox"
     HusSplitView = "HusSplitView"
+    HusSteps = "HusSteps"
 
 
 @dataclass
@@ -188,6 +189,7 @@ class HusTheme(QObject):
     HusGroupBoxChanged = Signal()
     HusMultiCheckBoxChanged = Signal()
     HusSplitViewChanged = Signal()
+    HusStepsChanged = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent=parent)
@@ -888,6 +890,10 @@ class HusTheme(QObject):
     @Property(dict, notify=HusSplitViewChanged)
     def HusSplitView(self) -> dict:
         return self._HusSplitView
+
+    @Property(dict, notify=HusStepsChanged)
+    def HusSteps(self) -> dict:
+        return self._HusSteps
 
     @Slot(QObject, str, dict, str)
     def registerCustomComponentTheme(self, theme_object: QObject, component: str, theme_map: dict, theme_path: str):
