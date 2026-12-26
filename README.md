@@ -62,16 +62,16 @@ Anyone can discuss through issues, QQ groups, or WeChat groups, and ultimately m
 
 ## 🤖 AI Agent Assisted Development
 
-> [!Note]
-> # Intelligent agent skills
->This warehouse provides two intelligent agent skills:
-> - **`huskarui`**：: Use Python to query the documentation, properties, and examples of HuskarUI components from the repository metadata.
-> - **`qmlpreview`**：: Use ` qmlscene ` to preview the currently edited QML file and capture a screenshot of the run to the clipboard.
-> 
-> They are designed specifically for AI Agent programming tools such as Claude Code and Codex. It can help you:
-> - Quickly query component documents and properties
-> - Obtain scenario based development examples
-> - Automatically iterate and preview code
+Install the development skills for agents such as Codex and Claude Code. Run this command from your project's root directory.
+
+```sh
+npx skills add mengps/PyHuskarUI --skill huskarui --skill qmlpreviewer
+```
+
+- **`huskarui`** looks up HuskarUI component documentation, properties, and examples.
+- **`qmlpreviewer`** previews QML with Qt 6's `qml` and captures screenshots.
+
+Run `npx skills add mengps/PyHuskarUI --list` to see all available skills, including the repository maintenance skills.
 
 👉 See [AI Agent Skill Guide](./.agents/README.md) for more details.
 

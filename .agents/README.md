@@ -1,9 +1,11 @@
 # Agent Skills
 
-This directory provides two agent skills for this repository:
+This directory contains four agent skills.
 
 - `huskarui`: Query HuskarUI component documentation, properties, and examples from repository metadata via Python.
 - `qmlpreviewer`: Preview QML with Qt 6's `qml` on Linux and Windows. Save a PNG and copy it to the clipboard when available.
+- `huskarui-release` helps maintainers prepare and publish HuskarUI releases.
+- `sync-huskarui` helps maintainers sync PyHuskarUI with the upstream HuskarUI project.
 
 ## Prerequisites
 
@@ -19,10 +21,13 @@ This directory provides two agent skills for this repository:
 
 ## Installation
 
-Copy (or symlink/junction) these folders into your agent's skills directory (the directory your agent scans for `SKILL.md`):
+With Node.js and npm installed, run the following from your project's root directory to install both development skills.
 
-- `.agents/skills/huskarui`
-- `.agents/skills/qmlpreviewer`
+```sh
+npx skills add mengps/PyHuskarUI --skill huskarui --skill qmlpreviewer
+```
+
+Use `--skill <name>` to install a specific skill, or run `npx skills add mengps/PyHuskarUI --list` to list the available skills.
 
 ## Usage
 

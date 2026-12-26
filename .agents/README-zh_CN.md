@@ -1,9 +1,11 @@
 # Agent Skills（智能体技能）
 
-本目录为本仓库提供了两个智能体技能：
+本目录提供四个智能体技能。
 
 - **`huskarui`**：通过 Python 从仓库元数据中查询 HuskarUI 组件的文档、属性和示例。
 - **`qmlpreviewer`**：使用 Qt 6 的 `qml` 在 Linux 和 Windows 上预览 QML 并保存 PNG，支持复制到剪贴板。
+- **`huskarui-release`** 协助维护者准备并发布 HuskarUI 版本。
+- **`sync-huskarui`** 协助维护者将 PyHuskarUI 与上游 HuskarUI 同步。
 
 ## 前置条件
 
@@ -19,10 +21,13 @@
 
 ## 安装
 
-将这些文件夹复制（或创建符号链接/联结）到你的智能体的 skills 目录中（即你的智能体扫描 `SKILL.md` 文件的目录）：
+安装 Node.js 和 npm 后，在你的项目根目录运行以下命令，安装两个开发技能。
 
-- `.agents/skills/huskarui`
-- `.agents/skills/qmlpreviewer`
+```sh
+npx skills add mengps/PyHuskarUI --skill huskarui --skill qmlpreviewer
+```
+
+使用 `--skill <名称>` 可安装指定技能。运行 `npx skills add mengps/PyHuskarUI --list` 可查看所有可用技能。
 
 ## 使用方法
 
